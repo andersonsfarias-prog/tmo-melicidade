@@ -139,7 +139,7 @@
   <!-- Comparison Grid -->
   <div class="cmp-section">
     <div class="section-title">Acompanhamento mensal — Maio vs Jun/26</div>
-    <p class="cmp-subhead">Jun/26 parcial (até 24/Jun). Delta mostra variação em relação a Maio.</p>
+    <p class="cmp-subhead">Jun/26 parcial (até 24/Jun). Filtro aplicado: exclui casos AGENT_REMOVED automáticos (sem conexão + improdutivo, ~3.300 atrib. artefato da semana 08/Jun). Delta em relação a Maio.</p>
     <div class="cmp-group">
 
       <!-- ansfarias -->
@@ -156,10 +156,10 @@
             <th>Δ</th>
           </tr></thead>
           <tbody>
-            <tr><td class="lh">TMO médio</td><td class="m">28,6 min</td><td class="j">19,5 min</td><td class="dg">▼ 31,6%</td></tr>
-            <tr><td class="lh">1ª resposta</td><td class="m">5,5 min</td><td class="j">3,2 min</td><td class="dg">▼ 42,2%</td></tr>
-            <tr><td class="lh">Pós-conversa</td><td class="m">2,9 min</td><td class="j">1,4 min</td><td class="dg">▼ 54,2%</td></tr>
-            <tr><td class="lh">Atribuições</td><td class="m">4.193</td><td class="j">3.838</td><td class="dr">▼ 8,5%</td></tr>
+            <tr><td class="lh">TMO médio</td><td class="m">30,3 min</td><td class="j">31,6 min</td><td class="dr">▲ 4,2%</td></tr>
+            <tr><td class="lh">1ª resposta</td><td class="m">6,0 min</td><td class="j">5,2 min</td><td class="dg">▼ 13,6%</td></tr>
+            <tr><td class="lh">Pós-conversa</td><td class="m">3,2 min</td><td class="j">2,2 min</td><td class="dg">▼ 32,0%</td></tr>
+            <tr><td class="lh">Atribuições</td><td class="m">3.824</td><td class="j">2.336</td><td class="dr">▼ 38,9%</td></tr>
           </tbody>
         </table>
       </div>
@@ -178,10 +178,10 @@
             <th>Δ</th>
           </tr></thead>
           <tbody>
-            <tr><td class="lh">TMO médio</td><td class="m">26,6 min</td><td class="j">18,1 min</td><td class="dg">▼ 31,9%</td></tr>
-            <tr><td class="lh">1ª resposta</td><td class="m">5,5 min</td><td class="j">3,5 min</td><td class="dg">▼ 35,5%</td></tr>
-            <tr><td class="lh">Pós-conversa</td><td class="m">3,0 min</td><td class="j">1,7 min</td><td class="dg">▼ 43,9%</td></tr>
-            <tr><td class="lh">Atribuições</td><td class="m">5.058</td><td class="j">3.542</td><td class="dr">▼ 30,0%</td></tr>
+            <tr><td class="lh">TMO médio</td><td class="m">27,6 min</td><td class="j">28,8 min</td><td class="dr">▲ 4,5%</td></tr>
+            <tr><td class="lh">1ª resposta</td><td class="m">5,9 min</td><td class="j">5,7 min</td><td class="dg">▼ 2,6%</td></tr>
+            <tr><td class="lh">Pós-conversa</td><td class="m">3,2 min</td><td class="j">2,8 min</td><td class="dg">▼ 14,5%</td></tr>
+            <tr><td class="lh">Atribuições</td><td class="m">4.705</td><td class="j">2.179</td><td class="dr">▼ 53,7%</td></tr>
           </tbody>
         </table>
       </div>
@@ -200,10 +200,10 @@
             <th>Δ</th>
           </tr></thead>
           <tbody>
-            <tr><td class="lh">TMO médio</td><td class="m">30,3 min</td><td class="j">21,1 min</td><td class="dg">▼ 30,5%</td></tr>
-            <tr><td class="lh">1ª resposta</td><td class="m">4,0 min</td><td class="j">2,1 min</td><td class="dg">▼ 49,2%</td></tr>
-            <tr><td class="lh">Pós-conversa</td><td class="m">2,3 min</td><td class="j">1,4 min</td><td class="dg">▼ 38,6%</td></tr>
-            <tr><td class="lh">Atribuições</td><td class="m">473</td><td class="j">2.658</td><td class="dg">▲ 461,9%</td></tr>
+            <tr><td class="lh">TMO médio</td><td class="m">31,1 min</td><td class="j">29,6 min</td><td class="dg">▼ 4,9%</td></tr>
+            <tr><td class="lh">1ª resposta</td><td class="m">4,2 min</td><td class="j">2,9 min</td><td class="dg">▼ 29,7%</td></tr>
+            <tr><td class="lh">Pós-conversa</td><td class="m">2,4 min</td><td class="j">2,1 min</td><td class="dg">▼ 14,6%</td></tr>
+            <tr><td class="lh">Atribuições</td><td class="m">460</td><td class="j">1.862</td><td class="dg">▲ 304,8%</td></tr>
           </tbody>
         </table>
       </div>
@@ -506,29 +506,29 @@ function tlColor90(l) { return l.includes('ansfarias') ? '#d4d2ef' : l.includes(
 const MD = {
   '2026-05': {
     kpis: {
-      ans: { tmo:1714, sil:329, pos:177, atr:4193 },
-      ama: { tmo:1596, sil:327, pos:180, atr:5058 },
-      day: { tmo:1820, sil:242, pos:140, atr:473  }
+      ans: { tmo:1817, sil:361, pos:194, atr:3824 },
+      ama: { tmo:1654, sil:352, pos:193, atr:4705 },
+      day: { tmo:1865, sil:249, pos:144, atr:460  }
     },
-    c1: { pre:[8,7,8], sil:[329,242,327], res:[1103,1403,990], pos:[177,140,180] },
+    c1: { pre:[8,7,8], sil:[361,249,352], res:[1209,1443,1064], pos:[194,144,193] },
     c3lbl: ['04/Mai','11/Mai','18/Mai','25/Mai'],
-    c3: { ans:[1479,1773,1787,1710], ama:[1437,1645,1640,1617], day:[null,1655,1847,1810] },
-    c4: { ans:[1723,0], ama:[1598,0], day:[0,1825] },
-    c5lbl: ['beabatista (daysalves)','willisantos (amandlimeira)','phnogueira (ansfarias)','maasouza (amandlimeira)','karsouza (ansfarias)','vitorialves (amandlimeira)','marcedias (amandlimeira)','sbelisaria (ansfarias)','wsantossilva (amandlimeira)','slgimenez (ansfarias)','eabolis (ansfarias)','hsouza (ansfarias)'],
-    c5dat: [2946,2380,2331,2178,2166,2087,2028,2001,1960,1951,1913,1885]
+    c3: { ans:[1564,1813,1887,1856], ama:[1509,1680,1706,1669], day:[null,1712,1898,1846] },
+    c4: { ans:[1824,0], ama:[1655,0], day:[0,1870] },
+    c5lbl: ['beabatista (daysalves)','phnogueira (ansfarias)','willisantos (amandlimeira)','karsouza (ansfarias)','vitorialves (amandlimeira)','maasouza (amandlimeira)','marcedias (amandlimeira)','slgimenez (ansfarias)','eabolis (ansfarias)','sbelisaria (ansfarias)','wsantossilva (amandlimeira)','hsouza (ansfarias)'],
+    c5dat: [3044,2507,2480,2298,2191,2164,2094,2050,2021,2008,1991,1978]
   },
   '2026-06': {
     kpis: {
-      ans: { tmo:1172, sil:190, pos:81,  atr:3838 },
-      ama: { tmo:1087, sil:211, pos:101, atr:3542 },
-      day: { tmo:1265, sil:123, pos:86,  atr:2658 }
+      ans: { tmo:1893, sil:312, pos:132, atr:2336 },
+      ama: { tmo:1729, sil:343, pos:165, atr:2179 },
+      day: { tmo:1773, sil:175, pos:123, atr:1862 }
     },
-    c1: { pre:[8,7,6], sil:[190,123,211], res:[860,1017,722], pos:[81,86,101] },
+    c1: { pre:[12,9,9], sil:[312,175,343], res:[1413,1452,1174], pos:[132,123,165] },
     c3lbl: ['01/Jun','08/Jun','15/Jun','22/Jun*'],
-    c3: { ans:[1590,326,2010,1888], ama:[1464,310,1792,1832], day:[1542,431,1754,1787] },
-    c4: { ans:[1804,614], ama:[1624,598], day:[1678,816] },
-    c5lbl: ['bwitney (amandlimeira)','wsantossilva (daysalves)','vitorialves (daysalves)','sbelisaria (ansfarias)','phnogueira (ansfarias)','ynrocha (amandlimeira)','ltjunior (amandlimeira)','pecunha (daysalves)','hiadossantos (daysalves)','lukaoliveira (ansfarias)','marcedias (amandlimeira)','emilsantos (ansfarias)'],
-    c5dat: [1932,1893,1636,1579,1519,1492,1435,1389,1367,1354,1313,1307]
+    c3: { ans:[1651,1718,2122,1981], ama:[1512,1684,1874,1914], day:[1644,1879,1809,1849] },
+    c4: { ans:[1889,1907], ama:[1689,1841], day:[1745,1857] },
+    c5lbl: ['marcedias (amandlimeira)','phnogueira (ansfarias)','willisantos (daysalves)','hsouza (ansfarias)','vitorialves (daysalves)','maasouza (daysalves)','sbelisaria (ansfarias)','cchubba (ansfarias)','bwitney (amandlimeira)','eabolis (ansfarias)','slgimenez (ansfarias)','wsantossilva (daysalves)'],
+    c5dat: [2395,2272,2234,2125,2114,2062,2034,1973,1966,1955,1931,1905]
   }
 };
 
