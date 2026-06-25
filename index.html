@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard TMO Chat — Melicidade</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f4f0;
+    color: #2c2b29;
+    padding: 2rem;
+    min-height: 100vh;
+  }
+  .page { max-width: 1100px; margin: 0 auto; }
+
+  .header { margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid #dddbd6; }
+  .header h1 { font-size: 1.45rem; font-weight: 600; color: #1a1a18; margin-bottom: .3rem; }
+  .header p  { font-size: .78rem; color: #888780; line-height: 1.6; }
+
+  .update-badge {
+    display: inline-block; margin-top: .5rem;
+    background: #e8f5ee; border: 1px solid #b3dfc6; border-radius: 6px;
+    padding: 3px 10px; font-size: .72rem; color: #0f6e56; font-weight: 500;
+  }
+
+  .legend { display: flex; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1.5rem; font-size: .78rem; color: #555452; }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-bottom: 2rem; }
+  .kpi-card { background: #fff; border: 1px solid #e5e3de; border-radius: 12px; padding: 1rem 1.1rem; }
+  .kpi-card-header { display: flex; align-items: center; gap: 7px; margin-bottom: .9rem; }
+  .kpi-card-header .dot { width: 11px; height: 11px; }
+  .kpi-card-header .name { font-size: .82rem; font-weight: 600; color: #1a1a18; }
+  .kpi-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-metric { background: #f8f7f4; border-radius: 8px; padding: .55rem .75rem; }
+  .kpi-metric .label { font-size: .68rem; color: #888780; margin-bottom: 2px; }
+  .kpi-metric .value { font-size: 1.15rem; font-weight: 500; color: #1a1a18; line-height: 1.2; }
+  .kpi-metric .sub { font-size: .67rem; color: #aaa9a5; }
+  .kpi-metric .badge-best { font-size: .62rem; font-weight: 600; color: #0f6e56; background: #d4f0e8; border-radius: 4px; padding: 1px 5px; display: inline-block; margin-top: 2px; }
+
+  .section { margin-bottom: 2.25rem; }
+  .section-title { font-size: .92rem; font-weight: 600; color: #1a1a18; margin-bottom: .3rem; }
+  .section-sub  { font-size: .75rem; color: #888780; margin-bottom: .9rem; line-height: 1.55; }
+
+  .chart-box { background: #fff; border: 1px solid #e5e3de; border-radius: 12px; padding: 1.25rem 1.5rem; }
+
+  .alert-note { background: #fffbea; border: 1px solid #f0d27a; border-radius: 8px; padding: .6rem .9rem; font-size: .75rem; color: #7a5f10; margin-bottom: .9rem; line-height: 1.55; }
+  .finding-note { background: #eef1ff; border: 1px solid #c0caff; border-radius: 8px; padding: .6rem .9rem; font-size: .75rem; color: #2a3fa0; margin-bottom: .9rem; line-height: 1.55; }
+
+  .process-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  .process-card { background: #fff; border: 1px solid #e5e3de; border-radius: 12px; padding: 1rem 1.1rem; }
+  .process-card .tl-header { display: flex; align-items: center; gap: 6px; margin-bottom: .6rem; }
+  .process-card .tl-name { font-size: .8rem; font-weight: 600; color: #1a1a18; }
+  .process-card p { font-size: .74rem; color: #666562; line-height: 1.65; }
+
+  .insights-box { background: #fff; border: 1px solid #e5e3de; border-radius: 12px; padding: 1.25rem 1.5rem; }
+  .insights-title { font-size: .85rem; font-weight: 600; color: #1a1a18; margin-bottom: 1rem; }
+  .insight-row { display: flex; align-items: flex-start; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid #f0eeea; font-size: .78rem; color: #444441; line-height: 1.55; }
+  .insight-row:last-child { border-bottom: none; }
+  .insight-pill { flex-shrink: 0; font-size: .65rem; font-weight: 600; border-radius: 5px; padding: 2px 7px; margin-top: 1px; text-transform: uppercase; letter-spacing: .03em; }
+  .pill-red    { background: #fde8e8; color: #b42929; }
+  .pill-amber  { background: #fff0d6; color: #8a5a00; }
+  .pill-blue   { background: #e8eeff; color: #2a45a0; }
+  .pill-green  { background: #d4f0e8; color: #0f6e56; }
+  .pill-purple { background: #f0edff; color: #5546c4; }
+
+  .footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #dddbd6; font-size: .72rem; color: #aaa9a5; line-height: 1.6; }
+
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+  .filter-label { font-size: .75rem; color: #888780; margin-right: 4px; }
+  .filter-btn { padding: 5px 16px; border-radius: 20px; border: 1px solid #dddbd6; background: #fff; font-size: .78rem; color: #555452; cursor: pointer; font-weight: 500; transition: all .15s; }
+  .filter-btn:hover { border-color: #7F77DD; color: #7F77DD; }
+  .filter-btn.active { background: #7F77DD; border-color: #7F77DD; color: #fff; }
+  .partial-tag { font-size: .62rem; opacity: .75; }
+
+  /* comparison grid */
+  .cmp-section { margin-bottom: 2rem; }
+  .cmp-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e3de; border-radius: 12px; overflow: hidden; font-size: .78rem; }
+  .cmp-table thead tr { background: #f8f7f4; }
+  .cmp-table th { padding: 8px 12px; text-align: center; font-weight: 600; color: #444441; border-bottom: 1px solid #e5e3de; white-space: nowrap; }
+  .cmp-table th.col-metric { text-align: left; color: #888780; font-weight: 500; }
+  .cmp-table th.col-tl { font-size: .7rem; padding-bottom: 4px; }
+  .cmp-table th .tl-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .cmp-table td { padding: 7px 12px; text-align: center; border-bottom: 1px solid #f0eeea; color: #1a1a18; }
+  .cmp-table td.col-metric { text-align: left; color: #555452; font-weight: 500; }
+  .cmp-table tr:last-child td { border-bottom: none; }
+  .cmp-table .month-sub { font-size: .65rem; color: #aaa9a5; display: block; font-weight: 400; }
+  .cmp-table .val-mai { color: #888780; }
+  .cmp-table .val-jun { color: #1a1a18; font-weight: 500; }
+  .cmp-table .delta-down { color: #0f6e56; font-size: .7rem; }
+  .cmp-table .delta-up   { color: #b42929; font-size: .7rem; }
+  .cmp-table .delta-neu  { color: #aaa9a5; font-size: .7rem; }
+  .cmp-subhead { font-size: .68rem; color: #888780; margin-top: .3rem; margin-bottom: .75rem; }
+  .cmp-group { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  .cmp-card { background: #fff; border: 1px solid #e5e3de; border-radius: 12px; overflow: hidden; }
+  .cmp-card-header { display: flex; align-items: center; gap: 7px; padding: .7rem 1rem .5rem; border-bottom: 1px solid #f0eeea; }
+  .cmp-card-header .name { font-size: .8rem; font-weight: 600; color: #1a1a18; }
+  .cmp-inner { width: 100%; border-collapse: collapse; font-size: .76rem; }
+  .cmp-inner th { padding: 5px 10px; text-align: center; font-size: .65rem; font-weight: 600; color: #888780; background: #faf9f7; border-bottom: 1px solid #f0eeea; }
+  .cmp-inner th.lh { text-align: left; }
+  .cmp-inner td { padding: 6px 10px; text-align: center; border-bottom: 1px solid #f5f4f0; color: #1a1a18; }
+  .cmp-inner td.lh { text-align: left; color: #555452; font-size: .72rem; }
+  .cmp-inner tr:last-child td { border-bottom: none; }
+  .cmp-inner .m { color: #aaa9a5; }
+  .cmp-inner .j { font-weight: 500; }
+  .cmp-inner .dg { color: #0f6e56; font-size: .67rem; }
+  .cmp-inner .dr { color: #b42929; font-size: .67rem; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>Dashboard TMO Chat — Office Melicidade</h1>
+    <p>TLs: ansfarias · amandlimeira · daysalves &nbsp;|&nbsp; Canal CHAT &nbsp;|&nbsp; Últimos 30/90 dias &nbsp;|&nbsp; Sem outliers · Equipes ativas &nbsp;|&nbsp; Fonte: DM_CX_TMO</p>
+    <span class="update-badge">Atualizado: sem seniority · Análise BT_CX_CASE_INTERACTION incluída — canal identificado como single-reply</span>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-bar">
+    <span class="filter-label">Período:</span>
+    <button class="filter-btn" data-month="2026-05" onclick="applyFilter('2026-05')">Maio/26</button>
+    <button class="filter-btn active" data-month="2026-06" onclick="applyFilter('2026-06')">Jun/26 <span class="partial-tag">(parcial)</span></button>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <span><span class="dot" style="background:#7F77DD;"></span>ansfarias</span>
+    <span><span class="dot" style="background:#1D9E75;"></span>amandlimeira</span>
+    <span><span class="dot" style="background:#EF9F27;"></span>daysalves</span>
+  </div>
+
+  <!-- Comparison Grid -->
+  <div class="cmp-section">
+    <div class="section-title">Acompanhamento mensal — Maio vs Jun/26</div>
+    <p class="cmp-subhead">Jun/26 parcial (até semana de 14/Jun). Delta mostra variação em relação a Maio.</p>
+    <div class="cmp-group">
+
+      <!-- ansfarias -->
+      <div class="cmp-card">
+        <div class="cmp-card-header">
+          <span class="dot" style="background:#7F77DD;width:11px;height:11px;"></span>
+          <span class="name">ansfarias</span>
+        </div>
+        <table class="cmp-inner">
+          <thead><tr>
+            <th class="lh">Métrica</th>
+            <th>Mai/26</th>
+            <th>Jun/26</th>
+            <th>Δ</th>
+          </tr></thead>
+          <tbody>
+            <tr><td class="lh">TMO médio</td><td class="m">28,6 min</td><td class="j">17,5 min</td><td class="dg">▼ 38,7%</td></tr>
+            <tr><td class="lh">1ª resposta</td><td class="m">5,5 min</td><td class="j">3,0 min</td><td class="dg">▼ 45,9%</td></tr>
+            <tr><td class="lh">Pós-conversa</td><td class="m">2,95 min</td><td class="j">1,3 min</td><td class="dg">▼ 55,4%</td></tr>
+            <tr><td class="lh">Atribuições</td><td class="m">4.193</td><td class="j">3.283</td><td class="dr">▼ 21,7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- amandlimeira -->
+      <div class="cmp-card">
+        <div class="cmp-card-header">
+          <span class="dot" style="background:#1D9E75;width:11px;height:11px;"></span>
+          <span class="name">amandlimeira</span>
+        </div>
+        <table class="cmp-inner">
+          <thead><tr>
+            <th class="lh">Métrica</th>
+            <th>Mai/26</th>
+            <th>Jun/26</th>
+            <th>Δ</th>
+          </tr></thead>
+          <tbody>
+            <tr><td class="lh">TMO médio</td><td class="m">26,6 min</td><td class="j">16,4 min</td><td class="dg">▼ 38,3%</td></tr>
+            <tr><td class="lh">1ª resposta</td><td class="m">5,45 min</td><td class="j">3,2 min</td><td class="dg">▼ 40,7%</td></tr>
+            <tr><td class="lh">Pós-conversa</td><td class="m">3,0 min</td><td class="j">1,6 min</td><td class="dg">▼ 46,7%</td></tr>
+            <tr><td class="lh">Atribuições</td><td class="m">5.058</td><td class="j">3.117</td><td class="dr">▼ 38,4%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- daysalves -->
+      <div class="cmp-card">
+        <div class="cmp-card-header">
+          <span class="dot" style="background:#EF9F27;width:11px;height:11px;"></span>
+          <span class="name">daysalves</span>
+        </div>
+        <table class="cmp-inner">
+          <thead><tr>
+            <th class="lh">Métrica</th>
+            <th>Mai/26</th>
+            <th>Jun/26</th>
+            <th>Δ</th>
+          </tr></thead>
+          <tbody>
+            <tr><td class="lh">TMO médio</td><td class="m">30,3 min</td><td class="j">19,5 min</td><td class="dg">▼ 35,8%</td></tr>
+            <tr><td class="lh">1ª resposta</td><td class="m">4,0 min</td><td class="j">1,9 min</td><td class="dg">▼ 52,1%</td></tr>
+            <tr><td class="lh">Pós-conversa</td><td class="m">2,3 min</td><td class="j">1,4 min</td><td class="dg">▼ 40,7%</td></tr>
+            <tr><td class="lh">Atribuições</td><td class="m">473</td><td class="j">2.244</td><td class="dg">▲ 374%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+
+    <div class="kpi-card">
+      <div class="kpi-card-header">
+        <span class="dot" style="background:#7F77DD;"></span>
+        <span class="name">ansfarias</span>
+      </div>
+      <div class="kpi-metrics">
+        <div class="kpi-metric">
+          <div class="label">TMO médio</div>
+          <div class="value" id="kpi-ans-tmo">—</div>
+        </div>
+        <div class="kpi-metric">
+          <div class="label">1ª resposta</div>
+          <div class="value" id="kpi-ans-sil">—</div>
+        </div>
+        <div class="kpi-metric">
+          <div class="label">Pós-conversa</div>
+          <div class="value" id="kpi-ans-pos">—</div>
+        </div>
+        <div class="kpi-metric">
+          <div class="label">Atribuições</div>
+          <div class="value" id="kpi-ans-atr">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-card-header">
+        <span class="dot" style="background:#1D9E75;"></span>
+        <span class="name">amandlimeira</span>
+      </div>
+      <div class="kpi-metrics">
+        <div class="kpi-metric">
+          <div class="label">TMO médio</div>
+          <div class="value" id="kpi-ama-tmo">—</div>
+          <span class="badge-best" id="badge-best-tmo" style="display:none">melhor TMO</span>
+        </div>
+        <div class="kpi-metric">
+          <div class="label">1ª resposta</div>
+          <div class="value" id="kpi-ama-sil">—</div>
+        </div>
+        <div class="kpi-metric">
+          <div class="label">Pós-conversa</div>
+          <div class="value" id="kpi-ama-pos">—</div>
+        </div>
+        <div class="kpi-metric">
+          <div class="label">Atribuições</div>
+          <div class="value" id="kpi-ama-atr">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-card-header">
+        <span class="dot" style="background:#EF9F27;"></span>
+        <span class="name">daysalves</span>
+      </div>
+      <div class="kpi-metrics">
+        <div class="kpi-metric">
+          <div class="label">TMO médio</div>
+          <div class="value" id="kpi-day-tmo">—</div>
+        </div>
+        <div class="kpi-metric">
+          <div class="label">1ª resposta</div>
+          <div class="value" id="kpi-day-sil">—</div>
+          <span class="badge-best" id="badge-best-sil" style="display:none">melhor</span>
+        </div>
+        <div class="kpi-metric">
+          <div class="label">Pós-conversa</div>
+          <div class="value" id="kpi-day-pos">—</div>
+        </div>
+        <div class="kpi-metric">
+          <div class="label">Atribuições</div>
+          <div class="value" id="kpi-day-atr">—</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Chart 1: TMO decomposition stacked -->
+  <div class="section">
+    <div class="section-title">1. Composição do TMO por TL — pré · silêncio inicial · conversa · pós</div>
+    <div class="section-sub">O silêncio inicial (tempo para 1ª mensagem) é onde daysalves tem vantagem clara. amandlimeira resolve a conversa mais rápido após o contato.</div>
+    <div class="chart-box">
+      <canvas id="c1" height="160"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart 2: 1ª resposta -->
+  <div class="section">
+    <div class="section-title">2. Silêncio inicial — tempo para 1ª mensagem por TL</div>
+    <div class="section-sub">daysalves (2,1 min) responde ~1,8× mais rápido que ansfarias (3,7 min) e amandlimeira (3,8 min). A diferença é operacional — reps compartilhados entre equipes também respondem mais rápido quando estão sob daysalves.</div>
+    <div class="chart-box">
+      <canvas id="c2" height="130"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart 3: Weekly trend -->
+  <div class="section">
+    <div class="section-title">3. Evolução semanal do TMO Chat — últ. 90 dias</div>
+    <div class="alert-note">
+      ⚠ <strong>Semana 07/Jun: anomalia real, não causada por seniority.</strong> A nova análise (sem filtro de seniority) confirma os mesmos valores baixos (5,2–7,2 min). Algo operacional aconteceu nessa semana — roteamento diferente, tipo de caso, evento pontual. Requer investigação específica.
+    </div>
+    <div class="chart-box">
+      <canvas id="c3" height="250"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart 4: Processos -->
+  <div class="section">
+    <div class="section-title">4. TMO médio por processo e TL — últ. 30 dias</div>
+    <div class="section-sub">Apenas processos com ≥ 50 atribuições. "Posterior a la Entrega" de daysalves tem TMO quase 2× maior que os outros TLs (14,0 min vs 7,8–8,2 min) — principal ponto de atenção específico da equipe.</div>
+    <div class="chart-box">
+      <canvas id="c4" height="190"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart 5: Alert reps -->
+  <div class="section">
+    <div class="section-title">5. Reps com TMO acima de 26,7 min — últ. 30 dias (mín. 40 atribuições)</div>
+    <div class="section-sub">12 reps em alerta. amandlimeira concentra os casos mais críticos; ansfarias tem reps de alto volume com TMO elevado.</div>
+    <div class="chart-box">
+      <canvas id="c5" height="450"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart 6: Cross-TL reps -->
+  <div class="section">
+    <div class="section-title">6. Mesmo rep, TMO diferente por equipe — reps que atuam em 2 TLs</div>
+    <div class="finding-note">
+      🔍 <strong>Achado relevante:</strong> 9 reps aparecem em dois times diferentes no período. Em 8 de 9 casos, o mesmo rep tem TMO menor quando está sob daysalves. willisantos passa de 37,8 min (amandlimeira) para 18,7 min (daysalves) — diferença de 50%. Isso sugere diferença no mix de processos roteados e/ou práticas operacionais da equipe.
+    </div>
+    <div class="chart-box">
+      <canvas id="c6" height="380"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart 7: Response time per rep (BT_CX_CASE_INTERACTION) -->
+  <div class="section">
+    <div class="section-title">7. Tempo de resposta por rep — fonte BT_CX_CASE_INTERACTION (últimos 30 dias)</div>
+    <div class="finding-note">
+      🔍 <strong>Achado estrutural:</strong> O chat no Melicidade é um canal de <strong>resposta única</strong>. A análise de eventos do BT confirma que cada atribuição tem praticamente apenas 1 mensagem de saída. O tempo INCOMING→OUTGOING (medido por eventos) coincide com o TMO total — ou seja, <strong>o rep lê o caso, processa e envia uma única resposta</strong>. Não há back-and-forth mid-conversation mensurável. Isso direciona o plano de ação: o ganho virá de reduzir o tempo de leitura, pesquisa e composição da resposta — macros, templates e navegação ágil no CRM.
+    </div>
+    <div class="chart-box">
+      <canvas id="c7" height="550"></canvas>
+    </div>
+  </div>
+
+  <!-- Process highlights -->
+  <div class="section">
+    <div class="section-title">8. Destaques por processo</div>
+    <div class="process-grid">
+      <div class="process-card">
+        <div class="tl-header">
+          <span class="dot" style="background:#7F77DD;"></span>
+          <span class="tl-name">ansfarias</span>
+        </div>
+        <p>
+          <strong>Viaje del paquete:</strong> 29,2 min / 2.784 casos (58% do volume).<br>
+          <strong>Posterior a la Entrega:</strong> 8,2 min / 1.855 casos (39%). Eficiente.<br><br>
+          Maior TMO no processo principal. sbelisaria (8,9 min de silêncio) e phnogueira (6,4 min) puxam a média para cima.
+        </p>
+      </div>
+      <div class="process-card">
+        <div class="tl-header">
+          <span class="dot" style="background:#1D9E75;"></span>
+          <span class="tl-name">amandlimeira</span>
+        </div>
+        <p>
+          <strong>Viaje del paquete:</strong> 26,9 min / 2.710 casos (60% do volume).<br>
+          <strong>Posterior a la Entrega:</strong> 7,8 min / 1.675 casos (37%). Eficiente.<br><br>
+          TMO menor no processo principal que ansfarias. alfernanda (10,6 min, 750 atrib) é referência de eficiência e puxa a média geral para baixo.
+        </p>
+      </div>
+      <div class="process-card">
+        <div class="tl-header">
+          <span class="dot" style="background:#EF9F27;"></span>
+          <span class="tl-name">daysalves</span>
+        </div>
+        <p>
+          <strong>Posterior a la Entrega:</strong> 14,0 min / 1.279 casos (52%) — processo principal do time.<br>
+          <strong>Viaje del paquete:</strong> 27,6 min / 1.083 casos (44%).<br><br>
+          Mix diferente dos outros TLs: mais Posterior (mais simples mas com TMO alto aqui). Investigar por que Posterior custa 14,0 min vs 7,8–8,2 min dos outros.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Insights & Action Plan -->
+  <div class="section">
+    <div class="section-title">9. Principais achados e plano de ação</div>
+    <div class="insights-box">
+      <div class="insights-title">Prioridades por severidade</div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-red">Crítico</span>
+        <div><strong>amandlimeira — willisantos (37,8 min, 78 atrib):</strong> maior TMO individual do grupo. O mesmo rep sob daysalves opera em 18,7 min (-50%). Ação: verificar que tipo de caso está sendo roteado para esse rep no time de amandlimeira vs daysalves. Avaliar redistribuição ou mudança de fila.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-red">Crítico</span>
+        <div><strong>amandlimeira — wsantossilva (35,6 min) + vitorialves (35,2 min):</strong> dois reps acima de 33 min com bom volume. wsantossilva tem silêncio de 6,8 min — o 3º maior do grupo. Ação: acompanhamento individual de sessões e análise de gravações.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-red">Crítico</span>
+        <div><strong>ansfarias — gapiovezan (30,0 min, 76 atrib) com pré-conversa de 19,8s:</strong> pré-conversa muito acima da média (~7s). Pode indicar lentidão de sistema para carregar o caso, problema de integração CRM, ou etapa manual de pré-atendimento. Verificar equipamento e configuração.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-amber">Alerta</span>
+        <div><strong>ansfarias — sbelisaria (28,1 min, 326 atrib) com 8,9 min de silêncio inicial:</strong> maior volume da equipe + alto silêncio. Ação: investigar se está usando macro de abertura, se há lentidão de ferramenta, ou se é prática de esperar o cliente detalhar antes de responder.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-amber">Alerta</span>
+        <div><strong>daysalves — "Posterior a la Entrega" (14,0 min vs 7,8–8,2 min dos outros TLs):</strong> mesmo processo, quase o dobro do tempo. daysalves recebe mais casos desse tipo (52% do volume) e resolve mais devagar. Comparar fluxo de resolução com ansfarias/amandlimeira nesse processo.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-amber">Alerta</span>
+        <div><strong>ansfarias — pico de 33,5 min em 14/Jun (semana mais recente):</strong> máximo histórico do período para esse TL. Semana imediatamente após a anomalia de 07/Jun. Investigar composição de fila e volume desse período.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-blue">Investigar</span>
+        <div><strong>Semana 07/Jun — anomalia real (5,2–7,2 min nos 3 TLs):</strong> A nova análise sem filtro de seniority confirma que a queda é real e não um artefato de TRAINING. Todos os 3 TLs tiveram TMO anomalmente baixo. Verificar: mudança de fila, tipo de caso diferente roteado, volume de abandono/transferência imediata, ou evento operacional específico nessa semana.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-purple">Novo achado</span>
+        <div><strong>Reps compartilhados têm TMO sistematicamente menor sob daysalves:</strong> 8 de 9 reps que atuam em dois times performam melhor quando estão com daysalves. A diferença é expressiva: willisantos -50% (37,8 → 18,7 min), isabecosta -42% (27,0 → 15,7 min), gchiaradia -37% (24,6 → 15,4 min), gapiovezan -36% (30,0 → 19,1 min). Parte é explicada pelo mix de processos (daysalves recebe mais "Posterior a la Entrega"), mas a diferença na 1ª resposta também é real. Mapear as práticas operacionais de daysalves para compartilhar com os outros TLs.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-blue">Investigar</span>
+        <div><strong>marianaalaol (amandlimeira) — maior silêncio (8,9 min) mas TMO apenas 18,4 min:</strong> o rep demora muito para enviar a 1ª mensagem mas resolve o caso muito rápido depois. Conversa de 11,5 min com 8,9 min de silêncio = apenas 2,6 min de conversa ativa. Pode ser uma estratégia deliberada (ler tudo antes de responder) ou aguardar informação do sistema. Vale estudar se o resultado (resolução rápida) justifica a prática ou se há oportunidade de reduzir o silêncio sem perder qualidade.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-green">Benchmarking</span>
+        <div><strong>alfernanda (amandlimeira) — 10,6 min de TMO com 750 atribuições:</strong> rep mais eficiente do grupo com alto volume. Silêncio de 1,3 min, conversa de 7,8 min, pós de 2,5 min. Estudar prática operacional, fluxo de resolução e uso de macros para disseminar para o time.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-green">Quick win</span>
+        <div><strong>Reduzir silêncio inicial de ansfarias e amandlimeira:</strong> ambos em ~3,7–3,8 min vs 2,1 min de daysalves. Um ganho de 1,7 min no silêncio inicial reduz diretamente o TMO em ~8%. Ação imediata: verificar se há macro de abertura padronizada e se está sendo usada consistentemente.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-purple">Novo achado</span>
+        <div><strong>Chat Melicidade é canal single-reply — o TMO inteiro é o tempo de uma resposta:</strong> Análise do BT_CX_CASE_INTERACTION confirma que virtualmente não há back-and-forth mid-conversation. O rep recebe o caso, lê, pesquisa e envia uma única mensagem. Isso significa que reduzir TMO = reduzir o tempo de leitura + pesquisa + composição. Ações: (1) templates de resposta por processo, (2) atalhos de CRM para navegação rápida, (3) acesso direto a informações de rastreio sem precisar abrir sistemas externos.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-amber">Alerta</span>
+        <div><strong>ansfarias — hsouza (38,0 min) + eabolis (35,8 min) + karsouza (33,9 min):</strong> três novos reps identificados pelo BT com tempos acima de 33 min que não apareciam no gráfico 5 (TMO DM_CX_TMO). O BT captura o tempo real de resposta ao cliente. Monitorar e incluir em acompanhamento individual.</div>
+      </div>
+
+      <div class="insight-row">
+        <span class="insight-pill pill-amber">Alerta</span>
+        <div><strong>amandlimeira — marcedias (38,5 min, 85 trocas):</strong> rep não presente no gráfico de TMO do DM_CX_TMO (possivelmente abaixo do limiar de 40 atribuições no corte anterior), mas com tempo de resposta crítico pelo BT. Requer atenção imediata da TL amandlimeira.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    Fontes: (1) meli-bi-data.WHOWNER.DM_CX_TMO — gráficos 1–6, KPIs, processos | (2) meli-bi-data.WHOWNER.BT_CX_CASE_INTERACTION — gráfico 7, análise INCOMING→OUTGOING · Filtros: ASSIGN_CI_CURRENT_CHANNEL = 'CHAT', FLAG_IS_OUTLIER = FALSE, FLAG_ACTIVE_TEAM = TRUE, USER_OFFICE = 'MELICIDADE' · USER_TEAM_LEADER_LDAP IN ('ansfarias','amandlimeira','daysalves') · Sem filtro de seniority · Mín. 5 trocas por rep (BT) · Gerado em Jun/2026
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const tc  = '#444441';
+const tc2 = '#888780';
+const gc  = 'rgba(0,0,0,0.06)';
+
+function fmt(s) {
+  if (s == null || s === 0) return '—';
+  return s < 60 ? s + 's' : (s / 60).toFixed(1).replace('.', ',') + ' min';
+}
+function fmtN(n) { return n.toLocaleString('pt-BR'); }
+function tlColor(l)   { return l.includes('ansfarias') ? '#7F77DD' : l.includes('amandlimeira') ? '#1D9E75' : '#EF9F27'; }
+function tlColor90(l) { return l.includes('ansfarias') ? '#d4d2ef' : l.includes('amandlimeira') ? '#b3dac8' : '#f5d49a'; }
+
+/* ── DATA POR MÊS ── */
+const MD = {
+  '2026-05': {
+    kpis: {
+      ans: { tmo:1714, sil:329, pos:177, atr:4193 },
+      ama: { tmo:1596, sil:327, pos:180, atr:5058 },
+      day: { tmo:1820, sil:242, pos:140, atr:473  }
+    },
+    c1: { pre:[8,7,8], sil:[329,242,327], res:[1103,1403,990], pos:[177,140,180] },
+    c3lbl: ['03/Mai','10/Mai','17/Mai','24/Mai','31/Mai'],
+    c3: { ans:[1479,1773,1787,1710,1590], ama:[1437,1645,1640,1617,1464], day:[null,1655,1847,1810,1542] },
+    c4: { ans:[1723,0], ama:[1598,0], day:[0,1825] },
+    c5lbl: ['beabatista (daysalves)','willisantos (amandlimeira)','phnogueira (ansfarias)','maasouza (amandlimeira)','karsouza (ansfarias)','vitorialves (amandlimeira)','marcedias (amandlimeira)','sbelisaria (ansfarias)','wsantossilva (amandlimeira)','slgimenez (ansfarias)','eabolis (ansfarias)','hsouza (ansfarias)'],
+    c5dat: [2946,2380,2331,2178,2166,2087,2028,2001,1960,1951,1913,1885]
+  },
+  '2026-06': {
+    kpis: {
+      ans: { tmo:1051, sil:178, pos:79,  atr:3283 },
+      ama: { tmo:985,  sil:194, pos:96,  atr:3117 },
+      day: { tmo:1168, sil:116, pos:83,  atr:2244 }
+    },
+    c1: { pre:[7,7,6], sil:[178,116,194], res:[756,929,644], pos:[79,83,96] },
+    c3lbl: ['07/Jun','14/Jun'],
+    c3: { ans:[326,2010], ama:[310,1792], day:[431,1755] },
+    c4: { ans:[1778,493], ama:[1596,468], day:[1655,651] },
+    c5lbl: ['bwitney (amandlimeira)','wsantossilva (daysalves)'],
+    c5dat: [1933,1893]
+  }
+};
+
+/* ── GRÁFICOS ESTÁTICOS ── */
+
+/* 7. BT Response time */
+const r7L = ['willisantos (amandlimeira)','phnogueira (ansfarias)','maasouza (amandlimeira)','willisantos (daysalves)','marcedias (amandlimeira)','hsouza (ansfarias)','luizhealves (daysalves)','vitorialves (amandlimeira)','wsantossilva (amandlimeira)','eabolis (ansfarias)','sbelisaria (ansfarias)','aldantas (daysalves)','karsouza (ansfarias)','slgimenez (ansfarias)','vitorialves (daysalves)'];
+const r7Avg = [2468,2338,2336,2335,2307,2279,2197,2184,2170,2146,2112,2058,2035,2008,2008];
+const r7P90 = [3343,3308,3323,3153,3180,3224,3117,3347,3128,3117,3257,2949,2985,3098,3279];
+new Chart(document.getElementById('c7'), {
+  type:'bar',
+  data:{ labels:r7L, datasets:[
+    { label:'Tempo médio INCOMING→OUTGOING', data:r7Avg, backgroundColor:r7L.map(tlColor) },
+    { label:'P90 (pior 10%)', data:r7P90, backgroundColor:r7L.map(tlColor90) }
+  ]},
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'top', labels:{ color:tc, font:{size:11}, boxWidth:12, padding:14 } },
+      tooltip:{ callbacks:{ label: ctx => ' '+ctx.dataset.label+': '+fmt(ctx.raw) } } },
+    scales:{ x:{ min:1800, ticks:{ color:tc2, font:{size:11}, callback: v=>fmt(v) }, grid:{color:gc} },
+             y:{ ticks:{ color:tc, font:{size:11} }, grid:{display:false} } } }
+});
+
+/* 6. Cross-TL */
+const xL = ['willisantos','gapiovezan','isabecosta','gchiaradia','vitorialves','pecunha','wsantossilva','acarolisanto','hiadossantos'];
+const xOutro=[2267,1801,1622,1473,2109,1639,2133,1270,1088], xDay=[1121,1147,944,924,1521,1318,1893,1107,1183];
+const xLbls=['amandlimeira → daysalves','ansfarias → daysalves','amandlimeira → daysalves','ansfarias → daysalves','amandlimeira → daysalves','ansfarias → daysalves','amandlimeira → daysalves','amandlimeira → daysalves','ansfarias → daysalves'];
+new Chart(document.getElementById('c6'), {
+  type:'bar',
+  data:{ labels:xL, datasets:[
+    { label:'TMO no outro TL',   data:xOutro, backgroundColor:'#d4d2ef', borderColor:'#7F77DD', borderWidth:1 },
+    { label:'TMO sob daysalves', data:xDay,   backgroundColor:'#EF9F27' }
+  ]},
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'top', labels:{ color:tc, font:{size:11}, boxWidth:12, padding:14 } },
+      tooltip:{ callbacks:{ title: i => i[0].label+' ('+xLbls[i[0].dataIndex]+')', label: ctx => ' '+ctx.dataset.label+': '+fmt(ctx.raw) } } },
+    scales:{ x:{ min:700, ticks:{ color:tc2, font:{size:11}, callback: v=>fmt(v) }, grid:{color:gc} },
+             y:{ ticks:{ color:tc, font:{size:12} }, grid:{display:false} } } }
+});
+
+/* ── GRÁFICOS DINÂMICOS ── */
+const ch1 = new Chart(document.getElementById('c1'), {
+  type:'bar',
+  data:{ labels:['ansfarias','daysalves','amandlimeira'], datasets:[
+    { label:'Pré-conversa',       data:[], backgroundColor:'#d4d2ef' },
+    { label:'Silêncio (1ª resp)', data:[], backgroundColor:'#7F77DD' },
+    { label:'Resto da conversa',  data:[], backgroundColor:'#b3dac8' },
+    { label:'Pós-conversa',       data:[], backgroundColor:'#1D9E75' }
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'top', labels:{ color:tc, font:{size:11}, boxWidth:12, padding:14 } },
+      tooltip:{ callbacks:{ label: ctx => ' '+ctx.dataset.label+': '+fmt(ctx.raw) } } },
+    scales:{ x:{ stacked:true, ticks:{ color:tc, font:{size:13, weight:'500'} }, grid:{display:false} },
+             y:{ stacked:true, ticks:{ color:tc2, font:{size:11}, callback: v=>fmt(v) }, grid:{color:gc} } } }
+});
+
+const ch2 = new Chart(document.getElementById('c2'), {
+  type:'bar',
+  data:{ labels:['ansfarias','daysalves','amandlimeira'], datasets:[
+    { label:'Tempo para 1ª mensagem', data:[], backgroundColor:['#7F77DD','#EF9F27','#1D9E75'] }
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ' '+fmt(ctx.raw) } } },
+    scales:{ x:{ ticks:{ color:tc, font:{size:13, weight:'500'} }, grid:{display:false} },
+             y:{ min:0, ticks:{ color:tc2, font:{size:11}, callback: v=>fmt(v) }, grid:{color:gc} } } }
+});
+
+const ch3 = new Chart(document.getElementById('c3'), {
+  type:'line',
+  data:{ labels:[], datasets:[
+    { label:'ansfarias',    data:[], borderColor:'#7F77DD', backgroundColor:'transparent', pointBackgroundColor:'#7F77DD', pointRadius:4, tension:0.3, spanGaps:false },
+    { label:'amandlimeira', data:[], borderColor:'#1D9E75', backgroundColor:'transparent', pointBackgroundColor:'#1D9E75', pointRadius:4, borderDash:[5,3], tension:0.3, spanGaps:false },
+    { label:'daysalves',    data:[], borderColor:'#EF9F27', backgroundColor:'transparent', pointBackgroundColor:'#EF9F27', pointRadius:4, borderDash:[2,2], tension:0.3, spanGaps:false }
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'top', labels:{ color:tc, font:{size:11}, boxWidth:16, padding:14 } },
+      tooltip:{ callbacks:{ label: ctx => ctx.raw==null?'':' '+ctx.dataset.label+': '+fmt(ctx.raw) } } },
+    scales:{ x:{ ticks:{ color:tc2, font:{size:10}, maxRotation:45, autoSkip:false }, grid:{color:gc} },
+             y:{ ticks:{ color:tc2, font:{size:11}, callback: v=>fmt(v) }, grid:{color:gc} } } }
+});
+
+const ch4 = new Chart(document.getElementById('c4'), {
+  type:'bar',
+  data:{ labels:['Viaje del paquete - Comprador','Posterior a la Entrega'], datasets:[
+    { label:'ansfarias',    data:[], backgroundColor:'#7F77DD' },
+    { label:'amandlimeira', data:[], backgroundColor:'#1D9E75' },
+    { label:'daysalves',    data:[], backgroundColor:'#EF9F27' }
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'top', labels:{ color:tc, font:{size:11}, boxWidth:12, padding:14 } },
+      tooltip:{ callbacks:{ label: ctx => ' '+ctx.dataset.label+': '+fmt(ctx.raw) } } },
+    scales:{ x:{ ticks:{ color:tc, font:{size:12} }, grid:{display:false} },
+             y:{ min:0, ticks:{ color:tc2, font:{size:11}, callback: v=>fmt(v) }, grid:{color:gc} } } }
+});
+
+const ch5 = new Chart(document.getElementById('c5'), {
+  type:'bar',
+  data:{ labels:[], datasets:[{ label:'TMO médio', data:[], backgroundColor:[] }] },
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ' TMO: '+fmt(ctx.raw) } } },
+    scales:{ x:{ ticks:{ color:tc2, font:{size:11}, callback: v=>fmt(v) }, grid:{color:gc} },
+             y:{ ticks:{ color:tc, font:{size:11} }, grid:{display:false} } } }
+});
+
+/* ── APPLY FILTER ── */
+function applyFilter(month) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.month === month));
+  const d = MD[month];
+
+  // KPIs
+  ['ans','ama','day'].forEach(k => {
+    document.getElementById('kpi-'+k+'-tmo').textContent = fmt(d.kpis[k].tmo);
+    document.getElementById('kpi-'+k+'-sil').textContent = fmt(d.kpis[k].sil);
+    document.getElementById('kpi-'+k+'-pos').textContent = fmt(d.kpis[k].pos);
+    document.getElementById('kpi-'+k+'-atr').textContent = fmtN(d.kpis[k].atr);
+  });
+  const tmoMin = Math.min(d.kpis.ans.tmo, d.kpis.ama.tmo, d.kpis.day.tmo);
+  const silMin = Math.min(d.kpis.ans.sil, d.kpis.ama.sil, d.kpis.day.sil);
+  const bdgTmo = document.getElementById('badge-best-tmo');
+  const bdgSil = document.getElementById('badge-best-sil');
+  if (bdgTmo) bdgTmo.style.display = d.kpis.ama.tmo === tmoMin ? '' : 'none';
+  if (bdgSil) bdgSil.style.display = d.kpis.day.sil === silMin ? '' : 'none';
+
+  // Chart 1
+  ch1.data.datasets[0].data = d.c1.pre;
+  ch1.data.datasets[1].data = d.c1.sil;
+  ch1.data.datasets[2].data = d.c1.res;
+  ch1.data.datasets[3].data = d.c1.pos;
+  ch1.update();
+
+  // Chart 2 — silêncio inicial
+  ch2.data.datasets[0].data = d.c1.sil;
+  ch2.update();
+
+  // Chart 3 — weekly trend
+  ch3.data.labels = d.c3lbl;
+  ch3.data.datasets[0].data = d.c3.ans;
+  ch3.data.datasets[1].data = d.c3.ama;
+  ch3.data.datasets[2].data = d.c3.day;
+  ch3.update();
+
+  // Chart 4 — processos
+  ch4.data.datasets[0].data = d.c4.ans;
+  ch4.data.datasets[1].data = d.c4.ama;
+  ch4.data.datasets[2].data = d.c4.day;
+  ch4.update();
+
+  // Chart 5 — alert reps (altura dinâmica)
+  const n5 = d.c5lbl.length;
+  const c5wrap = document.getElementById('c5').parentElement;
+  c5wrap.style.height = Math.max(160, n5 * 38) + 'px';
+  ch5.data.labels = d.c5lbl;
+  ch5.data.datasets[0].data = d.c5dat;
+  ch5.data.datasets[0].backgroundColor = d.c5lbl.map(tlColor);
+  ch5.options.scales.x.min = Math.floor(Math.min(...d.c5dat) / 200) * 200;
+  ch5.options.scales.x.max = Math.ceil(Math.max(...d.c5dat) / 200) * 200 + 200;
+  ch5.update();
+}
+
+// Inicializa com Junho
+applyFilter('2026-06');
+</script>
+</body>
+</html>
